@@ -4,6 +4,7 @@ import matter from 'gray-matter';
 import { MinimalFooter } from '@/components/Footer';
 import Link from 'next/link';
 import ScrollZoom from '@/components/ScrollZoom';
+import SearchTag from '@/components/SearchTag';
 
 function getAlbum(slug) {
   const filepath = path.join(process.cwd(), 'content/visual', `${slug}.md`);
@@ -82,27 +83,59 @@ export default async function AlbumPage({ params }) {
 
   return (
     <>
+      <style>{`
+        .album-heading {
+          text-align: center;
+          max-width: 900px;
+          margin: 0 auto 56px;
+        }
+        .album-heading h1 {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: clamp(42px, 7vw, 76px);
+          font-weight: 400;
+          color: #54161D;
+          line-height: 0.94;
+          letter-spacing: -1.5px;
+          margin-bottom: 24px;
+        }
+        .album-meta {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 8px 18px;
+          font-family: 'Cinzel', serif;
+          font-size: 10px;
+          letter-spacing: 1.5px;
+          color: rgba(84,22,29,0.48);
+        }
+        .album-content-row {
+          gap: clamp(56px, 7vw, 88px);
+        }
+        @media (max-width: 640px) {
+          .album-heading { margin-bottom: 40px; }
+        }
+        @media (max-width: 700px) {
+          .album-content-row {
+            grid-template-columns: 1fr !important;
+            gap: 28px !important;
+          }
+        }
+      `}</style>
       <div style={{ padding: 'clamp(60px, 8vw, 100px) calc(var(--border-width) + 48px)', maxWidth: '1000px', margin: '0 auto' }}>
 
         <Link href="/visual" style={{ fontFamily: "'Cinzel', serif", fontSize: '10px', letterSpacing: '2px', color: 'rgba(84,22,29,0.5)', textDecoration: 'none', display: 'inline-block', marginBottom: '48px' }}>
           ← VISUAL
         </Link>
 
-        {album.tag && (
-          <span style={{ fontFamily: "'Cinzel', serif", fontSize: '9px', letterSpacing: '1.5px', color: '#54161D', border: '0.5px solid rgba(84,22,29,0.3)', padding: '4px 12px', display: 'inline-block', marginBottom: '20px' }}>
-            {album.tag.toUpperCase()}
-          </span>
-        )}
-
-        <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)', fontWeight: '400', color: '#54161D', lineHeight: '1.15', marginBottom: '16px' }}>
-          {album.title}
-        </h1>
-
-        {album.location && (
-          <p style={{ fontFamily: "'Cinzel', serif", fontSize: '10px', letterSpacing: '2px', color: 'rgba(84,22,29,0.45)', marginBottom: '48px' }}>
-            {album.location} · {album.date}
-          </p>
-        )}
+        <header className="album-heading">
+          <h1>{album.title}</h1>
+          <div className="album-meta">
+            {album.tag && <SearchTag>{album.tag}</SearchTag>}
+            {album.location && <span>{album.location}</span>}
+            {album.date && <span>{album.date}</span>}
+          </div>
+        </header>
 
         <div style={{ borderTop: '0.5px solid rgba(84,22,29,0.15)', marginBottom: '64px' }}/>
 
@@ -113,7 +146,7 @@ export default async function AlbumPage({ params }) {
             if (heroFirst && i === 0) {
               return (
                 <div key={i}>
-                  <ScrollZoom subtle={true} style={{ width: '100%', marginBottom: '32px' }}>
+                  <ScrollZoom subtle={true} style={{ width: '100%', marginBottom: 'clamp(88px, 12vw, 128px)' }}>
                     <img src={block.src} alt={block.caption} style={{ width: '100%', height: 'auto', display: 'block' }}/>
                     {block.caption && <p style={captionStyle}>{block.caption}</p>}
                   </ScrollZoom>
@@ -132,10 +165,9 @@ export default async function AlbumPage({ params }) {
             return (
               <div key={i} style={{
                 display: 'grid',
-                gridTemplateColumns: isEven ? '1.2fr 1fr' : '1fr 1.2fr',
-                gap: '48px',
+                gridTemplateColumns: isEven ? '1.3fr 1fr' : '1fr 1.3fr',
                 alignItems: 'center',
-              }}>
+              }} className="album-content-row">
                 {isEven ? (
                   <>
                     <ScrollZoom style={{ overflow: 'hidden' }}>

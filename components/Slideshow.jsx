@@ -9,30 +9,15 @@ const slides = [
 ];
 
 const baseLayouts = [
-  { xPct: 12, yPct: 30, wPct: 18, hPct: 32, rot: -3 },
-  { xPct: 33, yPct: 36, wPct: 16, hPct: 28, rot:  2 },
-  { xPct: 54, yPct: 28, wPct: 20, hPct: 35, rot: -2 },
-  { xPct: 74, yPct: 34, wPct: 16, hPct: 30, rot:  3 },
+  { xPct: 12, yPct: 30, wPct: 18, hPct: 32, rot: 0 },
+  { xPct: 33, yPct: 36, wPct: 16, hPct: 28, rot: 0 },
+  { xPct: 54, yPct: 28, wPct: 20, hPct: 35, rot: 0 },
+  { xPct: 74, yPct: 34, wPct: 16, hPct: 30, rot: 0 },
 ];
 
-const aboutLayouts = [
-  { xPct: 12, yPct: 0, wPct: 22, rot: -2 },
-  { xPct: 61, yPct: 0, wPct: 22, rot:  2 },
-];
-
-const projectsLayouts = [
-  { xPct: 9, yPct: 0, wPct: 22, rot: 3 },
-  { xPct: 64, yPct: 0, wPct: 22, rot: -3 },
-];
-
-const visualLayouts = [
-  { xPct: 12, yPct: 0, wPct: 22, rot:  2 },
-  { xPct: 62, yPct: 0, wPct: 22, rot: -2 },
-];
-
-const blogLayouts = [
-  { xPct: 10, yPct: 0, wPct: 22, rot: -3 },
-  { xPct: 63, yPct: 0, wPct: 22, rot:  3 },
+const stripLayouts = [
+  { xPct: 14, yPct: 0, wPct: 22, rot: 0 },
+  { xPct: 64, yPct: 0, wPct: 22, rot: 0 },
 ];
 
 const slidePhotos = [
@@ -57,11 +42,9 @@ const slidePhotos = [
 function PhotoCard({ photo, layout, slideLabel, slideHref, isAbout }) {
   const [hovered, setHovered] = useState(false);
 
-  const wiggle = hovered ? (layout.rot < 0 ? -3 : 3) : 0;
+  const wiggle = hovered ? (layout.xPct < 50 ? -3 : 3) : 0;
   const scale = hovered ? 1.02 : 1;
-  const transform = isAbout
-    ? `translate(0, -50%) rotate(${layout.rot + wiggle}deg) scale(${scale})`
-    : `rotate(${layout.rot + wiggle}deg) scale(${scale})`;
+  const transform = `rotate(${layout.rot + wiggle}deg) scale(${scale})`;
 
   if (!photo.src) return (
     <div style={{
@@ -86,7 +69,8 @@ function PhotoCard({ photo, layout, slideLabel, slideHref, isAbout }) {
         style={{
           position: 'absolute',
           left: `${layout.xPct}%`,
-          top: '50%',
+          top: 0,
+          height: '100%',
           transform,
           transition: 'transform 0.2s ease, box-shadow 0.2s ease',
           boxShadow: hovered ? '0 8px 32px rgba(84,22,29,0.2)' : '0 4px 20px rgba(84,22,29,0.1)',
@@ -101,8 +85,8 @@ function PhotoCard({ photo, layout, slideLabel, slideHref, isAbout }) {
           alt={slideLabel}
           style={{
             display: 'block',
-            width: 'clamp(140px, 22vw, 260px)',
-            height: 'auto',
+            width: 'auto',
+            height: '100%',
             filter: 'grayscale(100%) sepia(25%) contrast(1.08) brightness(1.08)',
           }}
         />
@@ -147,25 +131,25 @@ function PhotoCard({ photo, layout, slideLabel, slideHref, isAbout }) {
   );
 }
 
-function PhotoPanel({ slide, si }) {
+function PhotoPanel({ slide, si, current, fading }) {
   const isAbout = slide.label === 'About';
   const isProjects = slide.label === 'Projects';
   const isVisual = slide.label === 'Visual';
   const isBlog = slide.label === 'Blog';
   const isStrip = isAbout || isProjects || isVisual || isBlog;
   const photos = slidePhotos[si];
-  const layouts = isAbout ? aboutLayouts
-    : isProjects ? projectsLayouts
-    : isVisual ? visualLayouts
-    : isBlog ? blogLayouts
-    : baseLayouts;
+  const layouts = isStrip ? stripLayouts : baseLayouts;
+  const offset = (si - current + slides.length) % slides.length;
+  const verticalOffset = offset > slides.length / 2 ? offset - slides.length : offset;
 
   return (
     <div style={{
       position: 'absolute', top: 0,
-      left: `${si * (100 / slides.length)}%`,
-      width: `${100 / slides.length}%`,
+      left: 0,
+      width: '100%',
       height: '100%',
+      transform: `translateY(${verticalOffset * 100}%)`,
+      transition: fading ? 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
     }}>
       {photos.map((photo, pi) => (
         <PhotoCard
@@ -184,18 +168,9 @@ function PhotoPanel({ slide, si }) {
 function PhotoStrip({ current, fading }) {
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 1 }}>
-      <div style={{
-        position: 'absolute', top: 0, left: 0,
-        width: `${slides.length * 100}%`,
-        height: '100%',
-        transform: `translateX(${-current * (100 / slides.length)}%)`,
-        transition: fading ? 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
-        willChange: 'transform',
-      }}>
-        {slides.map((slide, si) => (
-          <PhotoPanel key={si} slide={slide} si={si} />
-        ))}
-      </div>
+      {slides.map((slide, si) => (
+        <PhotoPanel key={si} slide={slide} si={si} current={current} fading={fading} />
+      ))}
     </div>
   );
 }
@@ -203,36 +178,53 @@ function PhotoStrip({ current, fading }) {
 export default function Slideshow() {
   const [current, setCurrent] = useState(0);
   const [fading, setFading] = useState(false);
-  const touchStartX = useRef(null);
-  const touchEndX = useRef(null);
+  const touchStart = useRef(null);
+  const touchEnd = useRef(null);
 
   const goTo = (index) => {
     if (index === current || fading) return;
     setFading(true);
-    setTimeout(() => {
-      setCurrent(index);
-      setFading(false);
-    }, 300);
+    setCurrent(index);
+    setTimeout(() => setFading(false), 350);
   };
 
   const handleTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchEndX.current = null;
+    touchStart.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+    touchEnd.current = null;
   };
 
   const handleTouchMove = (e) => {
-    touchEndX.current = e.touches[0].clientX;
+    touchEnd.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
   };
 
   const handleTouchEnd = () => {
-    if (touchStartX.current === null || touchEndX.current === null) return;
-    const diff = touchStartX.current - touchEndX.current;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) goTo((current + 1) % slides.length);
-      else goTo((current - 1 + slides.length) % slides.length);
+    if (!touchStart.current || !touchEnd.current) return;
+    const diffX = touchStart.current.x - touchEnd.current.x;
+    const diffY = touchStart.current.y - touchEnd.current.y;
+    if (Math.max(Math.abs(diffX), Math.abs(diffY)) > 50) {
+      const direction = Math.abs(diffY) > Math.abs(diffX)
+        ? Math.sign(diffY)
+        : Math.sign(diffX);
+      goTo(Math.max(0, Math.min(slides.length - 1, current + direction)));
     }
-    touchStartX.current = null;
-    touchEndX.current = null;
+    touchStart.current = null;
+    touchEnd.current = null;
+  };
+
+  const handleWheel = (e) => {
+    if (Math.abs(e.deltaY) < 20 || Math.abs(e.deltaY) < Math.abs(e.deltaX) || fading) return;
+    const direction = e.deltaY > 0 ? 1 : -1;
+    const next = current + direction;
+    if (next >= 0 && next < slides.length) {
+      e.preventDefault();
+      goTo(next);
+    }
   };
 
   useEffect(() => {
@@ -251,18 +243,8 @@ export default function Slideshow() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onWheel={handleWheel}
     >
-      {/* Large centered motif behind the slides */}
-      <div style={{
-        position: 'absolute', inset: 0, zIndex: 0,
-        backgroundImage: 'url(/homebackground.png)',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
-        backgroundSize: 'min(60vw, 700px) auto',
-        opacity: 1,
-        pointerEvents: 'none',
-      }}/>
-
       <PhotoStrip current={current} fading={fading} />
 
       {/* Left arrow */}
@@ -287,7 +269,7 @@ export default function Slideshow() {
         onClick={() => goTo((current + 1) % slides.length)}
         aria-label="Next slide"
         style={{
-          position: 'absolute', right: 'calc(var(--border-width) + 12px)',
+          position: 'absolute', right: 'calc(var(--border-width) + 34px)',
           top: '50%', transform: 'translateY(-50%)',
           zIndex: 10, background: 'none', border: 'none',
           cursor: 'pointer', padding: '8px',
@@ -299,19 +281,20 @@ export default function Slideshow() {
         onMouseLeave={e => e.currentTarget.style.opacity = 0.25}
       >›</button>
 
-      {/* Dot indicators */}
+      {/* Vertical slide indicators */}
       <div style={{
-        position: 'absolute', bottom: '32px',
-        left: '50%', transform: 'translateX(-50%)',
-        display: 'flex', gap: '10px', zIndex: 10,
+        position: 'absolute', right: 'calc(var(--border-width) + 2px)',
+        top: 'calc(50% + 70px)', transform: 'translateY(-50%)',
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        gap: '7px', zIndex: 10,
       }}>
         {slides.map((_, i) => (
           <button key={i} onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} style={{
-            width: i === current ? '24px' : '8px', height: '8px',
+            width: '4px', height: i === current ? '12px' : '4px',
             borderRadius: '4px', background: '#54161D',
             opacity: i === current ? 0.7 : 0.2,
             border: 'none', cursor: 'pointer', padding: 0,
-            transition: 'width 0.3s ease, opacity 0.3s ease',
+            transition: 'height 0.3s ease, opacity 0.3s ease',
           }}/>
         ))}
       </div>

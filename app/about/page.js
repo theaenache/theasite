@@ -14,22 +14,19 @@ const affiliations = [
     url: 'https://feinstein.northwell.edu/institutes-researchers/our-researchers/theodoros-zanos-phd',
   },
   {
-    role: 'Researcher',
-    org: 'Sekeh Lab',
-    place: 'PI: Salimeh Yasaei Sekeh · SDSU · Computer Science Department',
-    url: 'https://salimehsekeh.wixsite.com/sekeh-lab',
-  },
-  {
-    role: 'Research and Grant Project Analyst',
+    role: 'Public Health Informaticist',
+    previousRole: 'Research and Grant Project Analyst',
     org: 'Proactive FQHC',
     place: 'Sunnyvale, CA',
     url: 'https://www.proactivefqhc.org/',
   },
+];
+
+const previousAffiliations = [
   {
-    role: 'Research Assistant',
-    org: 'DiMo Lab',
-    place: 'PI: Naveen Vaidya · SDSU · Department of Mathematics and Statistics',
-    url: 'https://nvaidya.sdsu.edu/DiMoLab.html',
+    role: 'Undergraduate Researcher',
+    org: 'Sekeh Lab',
+    place: 'PI: Dr. Salimeh Yasaei Sekeh · Department of Computer Science, San Diego State University',
   },
 ];
 
@@ -74,6 +71,28 @@ export default function AboutPage() {
         }
         .affil-link:hover {
           border-bottom-color: #54161D;
+        }
+        .affil-role {
+          font-family: 'DM Sans', sans-serif;
+          font-size: 12px;
+          color: rgba(84,22,29,0.5);
+          letter-spacing: 0.5px;
+        }
+        .affil-promotion {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 5px;
+          margin-top: 5px;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 10px;
+          line-height: 1.4;
+          color: rgba(84,22,29,0.48);
+        }
+        .affil-promotion-label {
+          color: #7A3540;
+          font-size: 8px;
+          letter-spacing: 1px;
         }
         @media (max-width: 768px) {
           .about-grid {
@@ -181,16 +200,18 @@ export default function AboutPage() {
                 gridTemplateColumns: '1fr 1.5fr',
                 gap: '24px',
                 padding: '20px 0',
-                borderBottom: '0.5px solid rgba(84,22,29,0.1)',
                 alignItems: 'start',
               }}>
-                <p style={{
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: '12px', color: 'rgba(84,22,29,0.5)',
-                  letterSpacing: '0.5px',
-                }}>
-                  {item.role}
-                </p>
+                <div>
+                  <p className="affil-role">{item.role}</p>
+                  {item.previousRole && (
+                    <p className="affil-promotion">
+                      <span className="affil-promotion-label">PROMOTED</span>
+                      <span aria-hidden="true">↗</span>
+                      <span>from {item.previousRole}</span>
+                    </p>
+                  )}
+                </div>
                 <div>
                   {item.url ? (
                     <a
@@ -209,6 +230,50 @@ export default function AboutPage() {
                       {item.org}
                     </p>
                   )}
+                  <p style={{
+                    fontFamily: "'Inter', sans-serif", fontWeight: '300',
+                    fontSize: '12px', color: 'rgba(84,22,29,0.5)',
+                  }}>
+                    {item.place}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ marginTop: '56px' }}>
+          <p style={{
+            fontFamily: "'Cinzel', serif", fontSize: '11px',
+            letterSpacing: '3px', color: 'rgba(84,22,29,0.5)',
+            marginBottom: '32px',
+          }}>
+            PREVIOUSLY
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {previousAffiliations.map((item, i) => (
+              <div key={i} style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1.5fr',
+                gap: '24px',
+                padding: '20px 0',
+                alignItems: 'start',
+              }}>
+                <p style={{
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontSize: '12px', color: 'rgba(84,22,29,0.5)',
+                  letterSpacing: '0.5px',
+                }}>
+                  {item.role}
+                </p>
+                <div>
+                  <p style={{
+                    fontFamily: "'Cormorant Garamond', serif",
+                    fontSize: '17px', color: '#54161D', marginBottom: '4px',
+                  }}>
+                    {item.org}
+                  </p>
                   <p style={{
                     fontFamily: "'Inter', sans-serif", fontWeight: '300',
                     fontSize: '12px', color: 'rgba(84,22,29,0.5)',

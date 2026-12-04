@@ -18,8 +18,6 @@ export default function FriendsMarquee() {
     <div style={{
       position: 'relative', zIndex: 51,
       width: '100%',
-      borderTop: '0.5px solid rgba(84,22,29,0.15)',
-      borderBottom: '0.5px solid rgba(84,22,29,0.15)',
       background: 'linear-gradient(rgba(84,22,29,0.03), rgba(84,22,29,0.03)), var(--cream)',
       padding: '18px 0',
       overflow: 'hidden',
@@ -57,29 +55,20 @@ export default function FriendsMarquee() {
           object-fit: cover;
           border: 0.5px solid rgba(84,22,29,0.2);
         }
-        .marquee-divider {
-          width: 4px;
-          height: 4px;
-          border-radius: 50%;
-          background: rgba(84,22,29,0.3);
-          flex-shrink: 0;
-        }
       `}</style>
 
       <div className="marquee-track">
         {doubled.map((friend, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '40px' }}>
-            <a
-              href={friend.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="friend-item"
-              title={friend.name}
-            >
-              <img src={friend.icon} alt={friend.name} />
-            </a>
-            <span className="marquee-divider" aria-hidden="true"/>
-          </div>
+          <a
+            key={i}
+            href={friend.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="friend-item"
+            title={friend.name}
+          >
+            <img src={friend.icon} alt={friend.name} />
+          </a>
         ))}
       </div>
     </div>

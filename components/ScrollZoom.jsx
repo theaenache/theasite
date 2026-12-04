@@ -14,20 +14,10 @@ export default function ScrollZoom({ children, style, subtle = false }) {
       const elCenter = rect.top + rect.height / 2;
       const viewCenter = viewH / 2;
       const dist = Math.abs(elCenter - viewCenter) / viewH;
-
-      let scale, opacity;
-      if (subtle) {
-        // Hero image — stays big, shrinks less
-        scale = Math.max(0.94, 1.18 - dist * 0.8);
-        opacity = Math.max(0.75, 1 - dist * 0.4);
-      } else {
-        // Regular images — dramatic range
-        scale = Math.max(0.78, 1.25 - dist * 1.8);
-        opacity = Math.max(0.35, 1 - dist * 1.0);
-      }
+      const maxZoom = subtle ? 0.035 : 0.02;
+      const scale = 1 + Math.max(0, maxZoom * (1 - dist / 0.7));
 
       el.style.transform = `scale(${scale})`;
-      el.style.opacity = opacity;
     };
 
     update();
@@ -43,7 +33,7 @@ export default function ScrollZoom({ children, style, subtle = false }) {
     <div
       ref={ref}
       style={{
-        transition: 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.6s ease-out',
+        transition: 'transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
         transformOrigin: 'center center',
         ...style,
       }}

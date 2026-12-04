@@ -51,20 +51,18 @@ export default function HamburgerMenu() {
         ))}
       </button>
 
-      {/* dropdown, anchored to right edge (WORKING, STILL LOOKS KIND OF GOOFY) */}
+      {/* Menu links float below the header without a panel. */}
       <div style={{
         position: 'absolute',
-        top: 'calc(100% + 8px)',
+        top: 'calc(100% + 22px)',
         right: 0,
-        width: '200px',
-        background: '#FFFBF0',
-        border: '0.75px solid rgba(84,22,29,0.2)',
-        borderTop: '2px solid #54161D',
-        padding: '8px 0',
+        width: '160px',
+        padding: '4px 0',
         zIndex: 300,
         pointerEvents: open ? 'all' : 'none',
         opacity: open ? 1 : 0,
-        transform: open ? 'translateY(0)' : 'translateY(-8px)',
+        transform: open ? 'translateY(0)' : 'translateY(-6px)',
+        transformOrigin: 'top right',
         transition: 'opacity 0.2s ease, transform 0.2s ease',
       }}>
         {menuItems.map(item => {
@@ -78,19 +76,25 @@ export default function HamburgerMenu() {
               onMouseEnter={() => setHovered(item.label)}
               onMouseLeave={() => setHovered(null)}
               style={{
-                display: 'flex', alignItems: 'center', gap: '10px',
-                padding: '11px 20px',
-                fontFamily: "'Cinzel', serif",
-                fontSize: '12px',
-                letterSpacing: '1.5px',
-                color: isHovered || isActive
-                  ? 'rgba(84,22,29,0.45)'
-                  : '#54161D',
+                display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px',
+                padding: '7px 4px',
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: '15px',
+                fontWeight: '400',
+                letterSpacing: '0.2px',
+                textAlign: 'right',
+                color: '#54161D',
                 transition: 'color 0.18s ease',
                 textDecoration: 'none',
               }}
             >
               <span style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '18px',
+                height: '18px',
+                flexShrink: 0,
                 opacity: isHovered ? 1 : 0,
                 transform: isHovered ? 'translateX(0)' : 'translateX(-6px)',
                 transition: 'opacity 0.18s ease, transform 0.18s ease',

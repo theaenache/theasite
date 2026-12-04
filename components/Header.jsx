@@ -18,7 +18,6 @@ export default function Header({ searchIndex }) {
       zIndex: 51,
       background: 'rgba(255,251,240,0.92)',
       backdropFilter: 'blur(8px)',
-      borderBottom: '0.5px solid rgba(84,22,29,0.1)',
     }}>
       <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', marginLeft: '-10px' }}>
         <img src="/logoheader.png" alt="Thea Enache" style={{ height: '58px', width: 'auto' }} />
@@ -35,7 +34,7 @@ export default function Header({ searchIndex }) {
         )}
       </Link>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '2px', marginRight: '-26px' }}>
         <SearchBar index={searchIndex} />
         <HamburgerMenu />
       </div>

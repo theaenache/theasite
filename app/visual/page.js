@@ -23,6 +23,19 @@ export default function VisualPage() {
   return (
     <>
       <style>{`
+        .visual-heading {
+          text-align: center;
+          margin: 0 auto 56px;
+          max-width: 700px;
+        }
+        .visual-heading h1 {
+          font-family: 'Bodoni Moda', serif;
+          font-size: clamp(42px, 7vw, 76px);
+          line-height: 0.94;
+          font-weight: 400;
+          letter-spacing: -1.5px;
+          color: #54161D;
+        }
         .album-card {
           position: relative;
           overflow: hidden;
@@ -63,7 +76,7 @@ export default function VisualPage() {
           bottom: 0;
           left: 0;
           right: 0;
-          padding: 20px;
+          padding: 24px;
           background: linear-gradient(to top, rgba(84,22,29,0.75) 0%, transparent 100%);
           z-index: 3;
           opacity: 0;
@@ -83,16 +96,15 @@ export default function VisualPage() {
           justify-content: center;
           z-index: 1;
         }
+        @media (max-width: 640px) {
+          .visual-heading { margin-bottom: 40px; }
+        }
       `}</style>
 
       <div style={{ padding: 'clamp(60px, 8vw, 100px) calc(var(--border-width) + 48px)' }}>
-        <p style={{
-          fontFamily: "'Cinzel', serif", fontSize: '11px',
-          letterSpacing: '3px', color: 'rgba(84,22,29,0.5)',
-          marginBottom: '48px',
-        }}>
-          VISUAL
-        </p>
+        <header className="visual-heading" aria-label="Visuals">
+          <h1>VISUALS</h1>
+        </header>
 
         {albums.length === 0 ? (
           <p style={{ color: 'rgba(84,22,29,0.4)', fontFamily: "'Cormorant Garamond', serif", fontSize: '20px' }}>
@@ -122,10 +134,10 @@ export default function VisualPage() {
                 )}
                 {/* Info revealed on hover */}
                 <div className="album-info">
-                  <p style={{ fontFamily: "'Cinzel', serif", fontSize: '9px', letterSpacing: '1.5px', color: 'rgba(255,251,240,0.6)', marginBottom: '4px' }}>
+                  <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '13px', fontStyle: 'italic', letterSpacing: '0.5px', color: 'rgba(255,251,240,0.78)', marginBottom: '4px' }}>
                     {album.tag?.toUpperCase()}
                   </p>
-                  <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '20px', color: '#FFFBF0', fontWeight: '400' }}>
+                  <p style={{ fontFamily: "'Bodoni Moda', serif", fontSize: '22px', color: '#FFFBF0', fontWeight: '400', lineHeight: '1.08', letterSpacing: '0.2px' }}>
                     {album.title}
                   </p>
                 </div>

@@ -24,24 +24,9 @@ export default async function IntakePage({ searchParams }) {
   return (
     <>
       <div style={{ padding: 'clamp(60px, 8vw, 100px) calc(var(--border-width) + 48px)' }}>
-        <p style={{
-          fontFamily: "'Cinzel', serif", fontSize: '11px',
-          letterSpacing: '3px', color: 'rgba(84,22,29,0.5)',
-          marginBottom: '16px',
-        }}>
-          INTAKE
-        </p>
-        <p style={{
-          fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic',
-          fontSize: '18px', color: 'rgba(84,22,29,0.6)',
-          marginBottom: '48px', maxWidth: '560px',
-        }}>
-          We are, in no small part, made of what we take in. This is a small corner for the things I've consumed and what I have made of them.
-        </p>
-
         {entries.length === 0 ? (
           <p style={{ color: 'rgba(84,22,29,0.4)', fontFamily: "'Cormorant Garamond', serif", fontSize: '20px' }}>
-            Nothing logged yet.
+            nothing logged yet.
           </p>
         ) : (
           <IntakeGrid items={entries} initialCategory={category} initialOpenSlug={open} />

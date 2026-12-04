@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { MinimalFooter } from '@/components/Footer';
 import { projects } from '@/lib/projects';
 
@@ -21,30 +21,13 @@ function PatternTile({ index }) {
   );
 }
 
-function ProjectModal({ project, onClose }) {
+function ProjectModal({ project, onClose, onTagClick }) {
   if (!project) return null;
   return (
-    <div onClick={onClose} style={{
-      position: 'fixed', inset: 0, zIndex: 500,
-      background: 'rgba(84,22,29,0.15)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '24px',
-    }}>
-      <div onClick={e => e.stopPropagation()} style={{
-        background: '#FFFBF0',
-        border: '0.75px solid rgba(84,22,29,0.25)',
-        maxWidth: '620px', width: '100%',
-        padding: '48px', position: 'relative',
-        maxHeight: '85vh', overflowY: 'auto',
-      }}>
-        <button onClick={onClose} style={{
-          position: 'absolute', top: '20px', right: '20px',
-          background: 'none', border: 'none', cursor: 'pointer',
-          fontFamily: "'Cinzel', serif", fontSize: '11px',
-          letterSpacing: '1.5px', color: 'rgba(84,22,29,0.5)',
-        }}>
-          CLOSE ×
+    <div className="project-modal-overlay" onClick={onClose}>
+      <div className="project-modal-panel" onClick={e => e.stopPropagation()}>
+        <button className="project-modal-close" onClick={onClose} aria-label="Close project">
+          ×
         </button>
 
         <p style={{ fontFamily: "'Cinzel', serif", fontSize: '10px', letterSpacing: '2px', color: 'rgba(84,22,29,0.45)', marginBottom: '12px' }}>
@@ -58,14 +41,16 @@ function ProjectModal({ project, onClose }) {
         {project.tags?.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '24px' }}>
             {project.tags.map(tag => (
-              <span key={tag} style={{
+              <button key={tag} type="button" className="project-modal-tag" onClick={() => onTagClick(tag)} style={{
                 fontFamily: "'Cinzel', serif", fontSize: '9px',
                 letterSpacing: '1px', color: '#54161D',
                 border: '0.5px solid rgba(84,22,29,0.3)',
                 padding: '4px 10px',
+                background: 'transparent',
+                cursor: 'pointer',
               }}>
                 {tag.toUpperCase()}
-              </span>
+              </button>
             ))}
           </div>
         )}
@@ -129,9 +114,40 @@ export default function ProjectsClient({ openId }) {
     openId ? projects.find(p => String(p.id) === String(openId)) || null : null
   );
 
+  useEffect(() => {
+    setSelected(openId ? projects.find(p => String(p.id) === String(openId)) || null : null);
+  }, [openId]);
+
+  function searchByTag(tag) {
+    setSelected(null);
+    window.dispatchEvent(new CustomEvent('site-search', { detail: { query: tag } }));
+  }
+
   return (
     <>
       <style>{`
+        .projects-heading {
+          text-align: center;
+          margin: 0 auto 56px;
+          max-width: 700px;
+        }
+        .projects-heading h1 {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: clamp(42px, 7vw, 76px);
+          line-height: 0.94;
+          font-weight: 400;
+          letter-spacing: -1.5px;
+          color: #54161D;
+        }
+        .project-modal-tag {
+          transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+        .project-modal-tag:hover,
+        .project-modal-tag:focus-visible {
+          color: #FFF8F5 !important;
+          background: #A64A55 !important;
+          border-color: #A64A55 !important;
+        }
         .project-tile {
           aspect-ratio: 1/1;
           position: relative;
@@ -143,63 +159,148 @@ export default function ProjectsClient({ openId }) {
         .project-overlay {
           position: absolute;
           inset: 0;
-          background: rgba(84,22,29,0.82);
+          background: rgba(84,22,29,0.9);
+          backdrop-filter: blur(3px);
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 20px;
+          gap: 12px;
+          padding: clamp(12px, 3vw, 28px);
           opacity: 0;
-          transition: opacity 0.22s ease;
+          transform: scale(0.97);
+          transition: opacity 0.24s ease, transform 0.24s ease;
         }
-        .project-tile:hover .project-overlay { opacity: 1; }
+        .project-tile:hover .project-overlay,
+        .project-tile:focus-visible .project-overlay {
+          opacity: 1;
+          transform: scale(1);
+        }
+        .project-overlay-title {
+          margin: 0;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: clamp(18px, 3vw, 30px);
+          font-weight: 500;
+          color: #FFFBF0;
+          text-align: center;
+          line-height: 1.05;
+          text-wrap: balance;
+        }
+        .project-overlay-link {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: clamp(12px, 1.8vw, 15px);
+          font-style: italic;
+          color: rgba(255,251,240,0.78);
+          transition: color 0.2s ease;
+        }
         .pattern-tile {
           aspect-ratio: 1/1;
           position: relative;
           border: 0.5px solid rgba(84,22,29,0.1);
           overflow: hidden;
         }
+        .project-modal-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 500;
+          background: rgba(74,34,41,0.28);
+          backdrop-filter: blur(5px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        }
+        .project-modal-panel {
+          position: relative;
+          width: 100%;
+          max-width: 820px;
+          max-height: 100%;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          padding: clamp(18px, 3.5vw, 32px);
+          background: #FFF8F5;
+          border: 1px solid rgba(173,104,111,0.34);
+          border-radius: 16px;
+          box-shadow: 0 18px 70px rgba(49,20,25,0.24);
+          scrollbar-width: thin;
+          scrollbar-color: rgba(136,35,48,0.65) rgba(136,35,48,0.08);
+        }
+        .project-modal-panel::-webkit-scrollbar { width: 2px; }
+        .project-modal-panel::-webkit-scrollbar-track {
+          background: rgba(136,35,48,0.08);
+          border-radius: 4px;
+        }
+        .project-modal-panel::-webkit-scrollbar-thumb {
+          background: rgba(136,35,48,0.65);
+          border-radius: 4px;
+        }
+        .project-modal-close {
+          position: absolute;
+          top: 24px;
+          right: 32px;
+          z-index: 1;
+          padding: 4px;
+          background: transparent;
+          border: 0;
+          cursor: pointer;
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 16px;
+          line-height: 1;
+          color: rgba(84,22,29,0.6);
+        }
+        .project-modal-close:hover {
+          color: #54161D;
+        }
+        .project-modal-panel h2,
+        .project-modal-panel p {
+          overflow-wrap: anywhere;
+        }
+        @media (max-width: 640px) {
+          .projects-heading { margin-bottom: 40px; }
+          .project-modal-panel { padding: 18px; }
+        }
       `}</style>
 
       <div style={{ padding: 'clamp(60px, 8vw, 100px) calc(var(--border-width) + 48px)' }}>
-        <p style={{ fontFamily: "'Cinzel', serif", fontSize: '11px', letterSpacing: '3px', color: 'rgba(84,22,29,0.5)', marginBottom: '48px' }}>
-          PROJECTS
-        </p>
+        <header className="projects-heading" aria-label="My Projects">
+          <h1>MY PROJECTS</h1>
+        </header>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '2px' }}>
           {projects.map((project, i) => (
             i % 2 === 0 ? (
-              <>
+              <Fragment key={project.id}>
                 <div key={`pat-${i}`} className="pattern-tile">
                   <PatternTile index={i} />
                 </div>
                 <div key={`proj-${i}`} className="project-tile" onClick={() => setSelected(project)}>
                   {project.cover && <img src={project.cover} alt={project.title} style={{ width:'100%', height:'100%', objectFit:'cover' }}/>}
                   <div className="project-overlay">
-                    <p style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'clamp(13px, 2.5vw, 18px)', fontWeight:'500', color:'#FFFBF0', textAlign:'center', lineHeight:'1.3' }}>{project.title}</p>
-                    <p style={{ fontFamily:"'Cinzel', serif", fontSize:'clamp(7px, 1.5vw, 9px)', letterSpacing:'1.5px', color:'rgba(255,251,240,0.55)', marginTop:'8px' }}>CLICK TO LEARN MORE</p>
+                    <p className="project-overlay-title">{project.title}</p>
+                    <span className="project-overlay-link">take a peek</span>
                   </div>
                 </div>
-              </>
+              </Fragment>
             ) : (
-              <>
+              <Fragment key={project.id}>
                 <div key={`proj-${i}`} className="project-tile" onClick={() => setSelected(project)}>
                   {project.cover && <img src={project.cover} alt={project.title} style={{ width:'100%', height:'100%', objectFit:'cover' }}/>}
                   <div className="project-overlay">
-                    <p style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'clamp(13px, 2.5vw, 18px)', fontWeight:'500', color:'#FFFBF0', textAlign:'center', lineHeight:'1.3' }}>{project.title}</p>
-                    <p style={{ fontFamily:"'Cinzel', serif", fontSize:'clamp(7px, 1.5vw, 9px)', letterSpacing:'1.5px', color:'rgba(255,251,240,0.55)', marginTop:'8px' }}>CLICK TO LEARN MORE</p>
+                    <p className="project-overlay-title">{project.title}</p>
+                    <span className="project-overlay-link">take a peek</span>
                   </div>
                 </div>
                 <div key={`pat-${i}`} className="pattern-tile">
                   <PatternTile index={i} />
                 </div>
-              </>
+              </Fragment>
             )
           ))}
         </div>
       </div>
 
-      <ProjectModal project={selected} onClose={() => setSelected(null)} />
+      <ProjectModal project={selected} onClose={() => setSelected(null)} onTagClick={searchByTag} />
       <MinimalFooter />
     </>
   );
